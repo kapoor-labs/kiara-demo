@@ -637,7 +637,7 @@ import { makeCatalog } from "./catalog.js";
   }
 
   const PRESETS = {
-    keywords: { q: "refurbishd rgb whte monitr" },
+    keywords: { q: "wireles keybord nordline whte refurbishd" },
     typo: { q: "wireles keybord" },
     plural: { q: "gaming laptops", max: 800, rating: "4" },
     combo: { brands: ["Kestrel"], colors: ["red"], tags: ["usb-c"] },
@@ -720,7 +720,7 @@ import { makeCatalog } from "./catalog.js";
       }
     }
     wire();
-    applyPreset("typo");
+    applyPreset("keywords");
   }
   requestAnimationFrame(() => setTimeout(boot, 60));
 })();
