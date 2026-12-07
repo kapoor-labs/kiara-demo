@@ -36,7 +36,7 @@ import { makeCatalog } from "./catalog.js";
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
   }, { threshold: 0.18 });
-  document.querySelectorAll(".reveal, [data-watch]:not(.wipe), #chart, .split").forEach((el) => io.observe(el));
+  document.querySelectorAll(".reveal, [data-watch]:not(.wipe), .chart, .split").forEach((el) => io.observe(el));
   // IO never fires on a fully clipped element, so watch the parent
   const wipeIo = new IntersectionObserver((entries) => {
     for (const e of entries) {
@@ -220,16 +220,20 @@ import { makeCatalog } from "./catalog.js";
   new IntersectionObserver(([e]) => $("sticky").classList.toggle("on", !e.isIntersecting && e.boundingClientRect.top < 0))
     .observe(document.querySelector(".hero"));
 
-  // tabs
-  const tabs = [...document.querySelectorAll(".tab")];
-  tabs.forEach((tab, i) => tab.addEventListener("click", () => {
-    tabs.forEach((t, j) => {
-      t.setAttribute("aria-selected", String(i === j));
-      const panel = $("panel-" + j);
-      panel.hidden = i !== j;
-      panel.classList.toggle("show", i === j);
-    });
-  }));
+  // tabs (per-tablist; panels resolved via aria-controls)
+  document.querySelectorAll(".tabs").forEach((tablist) => {
+    const tabs = [...tablist.querySelectorAll(".tab")];
+    tabs.forEach((tab) => tab.addEventListener("click", () => {
+      tabs.forEach((t) => {
+        const selected = t === tab;
+        t.setAttribute("aria-selected", String(selected));
+        const panel = document.getElementById(t.getAttribute("aria-controls"));
+        if (!panel) return;
+        panel.hidden = !selected;
+        panel.classList.toggle("show", selected);
+      });
+    }));
+  });
 
   // bench chart, log scale 0.01 - 1000 ms
   const BENCH = [
@@ -241,13 +245,50 @@ import { makeCatalog } from "./catalog.js";
     ["Contains all of two tags", 2.4, 32, "13\u00d7"],
   ];
   const pos = (ms) => ((Math.log10(ms) + 2) / 5) * 100;
-  $("bench-rows").innerHTML = BENCH.map(([q, k, f, x], i) => `
+  const fmtMs = (ms) => (Number.isInteger(ms) ? String(ms) : String(+ms.toPrecision(3)));
+  const renderBenchRows = (el, rows, toolBar) => {
+    el.innerHTML = rows.map(([q, k, t, x], i) => `
     <div class="brow"><span class="q">${esc(q)}</span>
       <div class="bars">
-        <div class="bar k"><i style="width:${pos(k)}%;transition-delay:${i * 0.08}s"></i><em style="left:calc(${pos(k)}% + 8px)">${k} ms</em></div>
-        <div class="bar f"><i style="width:${pos(f)}%;transition-delay:${i * 0.08 + 0.1}s"></i><em style="left:calc(${pos(f)}% + 8px)">${f} ms</em></div>
+        <div class="bar k"><i style="width:${pos(k)}%;transition-delay:${i * 0.08}s"></i><em style="left:calc(${pos(k)}% + 8px)">${fmtMs(k)} ms</em></div>
+        <div class="bar ${toolBar}"><i style="width:${pos(t)}%;transition-delay:${i * 0.08 + 0.1}s"></i><em style="left:calc(${pos(t)}% + 8px)">${fmtMs(t)} ms</em></div>
       </div>
       <span class="speed">${x}</span></div>`).join("");
+  };
+  renderBenchRows($("bench-rows"), BENCH, "f");
+
+  // per-tool benchmarks: geometric-mean latency per fixture, published ratio on the right
+  const BENCH_TOOLS = [
+    { rows: "bench-rows-arrayfilter", bar: "a", data: [
+      ["Retail \u00b7 3,788 rows", 0.0678, 0.5843, "8.6\u00d7"],
+      ["Catalog \u00b7 10,000 rows", 0.0792, 1.11, "14\u00d7"],
+      ["Catalog \u00b7 100,000 rows", 0.543, 12.19, "22\u00d7"],
+      ["Schedule \u00b7 10,000 rows", 0.105, 1.178, "11\u00d7"],
+      ["Schedule \u00b7 100,000 rows", 1.113, 23.72, "21\u00d7"],
+    ] },
+    { rows: "bench-rows-sqlite", bar: "s", data: [
+      ["Retail \u00b7 3,788 rows", 0.0572, 0.661, "11.6\u00d7"],
+      ["Catalog \u00b7 10,000 rows", 0.362, 1.206, "3.3\u00d7"],
+      ["Catalog \u00b7 100,000 rows", 4.627, 8.133, "1.8\u00d7"],
+      ["Schedule \u00b7 10,000 rows", 0.464, 0.938, "2\u00d7"],
+      ["Schedule \u00b7 100,000 rows", 7.618, 7.12, "0.9\u00d7"],
+    ] },
+    { rows: "bench-rows-lucene", bar: "l", data: [
+      ["Retail \u00b7 3,788 rows", 0.153, 1.221, "8\u00d7"],
+      ["Catalog \u00b7 10,000 rows", 0.418, 6.717, "16.1\u00d7"],
+      ["Catalog \u00b7 100,000 rows", 7.027, 66.3, "9.4\u00d7"],
+      ["Schedule \u00b7 10,000 rows", 0.561, 3.039, "5.4\u00d7"],
+      ["Schedule \u00b7 100,000 rows", 7.788, 26.92, "3.5\u00d7"],
+    ] },
+    { rows: "bench-rows-voltdb", bar: "v", data: [
+      ["Retail \u00b7 3,788 rows", 0.053, 1.516, "28.6\u00d7"],
+      ["Catalog \u00b7 10,000 rows", 0.35, 0.531, "1.5\u00d7"],
+      ["Catalog \u00b7 100,000 rows", 6.651, 7.577, "1.1\u00d7"],
+      ["Schedule \u00b7 10,000 rows", 0.43, 1.053, "2.5\u00d7"],
+      ["Schedule \u00b7 100,000 rows", 7.774, 14.7, "1.9\u00d7"],
+    ] },
+  ];
+  BENCH_TOOLS.forEach(({ rows, bar, data }) => renderBenchRows($(rows), data, bar));
 
   // faq
   const FAQ = [
@@ -705,6 +746,19 @@ import { makeCatalog } from "./catalog.js";
       setTimeout(() => { btn.textContent = "Copy"; }, 1800);
     });
   }
+
+  // copy buttons for the install commands under the demo
+  document.querySelectorAll("#install .install-copy").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copy);
+        btn.textContent = "Copied";
+      } catch {
+        btn.textContent = "Select and copy";
+      }
+      setTimeout(() => { btn.textContent = "Copy"; }, 1800);
+    });
+  });
 
   // build the store after first paint
   function boot() {
