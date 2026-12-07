@@ -213,7 +213,7 @@ mark { background: var(--gold-soft); color: var(--navy); border-bottom: 2px soli
 #code { margin: 0; padding: 16px; overflow-x: auto; font-family: var(--font-mono); font-size: 13.5px; line-height: 1.7; color: #dbe3ee; }
 #code .k { color: var(--gold); } #code .s { color: #9fd3b6; }
 
-.use-it { margin-top: 30px; padding-top: 28px; border-top: 1px solid var(--rule); display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(22px, 4vw, 52px); align-items: center; }
+.use-it { margin-top: 30px; padding-top: 28px; border-top: 1px solid var(--rule); scroll-margin-top: 84px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(22px, 4vw, 52px); align-items: center; }
 .use-it-intro { display: grid; gap: 12px; }
 .use-it-intro h3 { font-size: clamp(24px, 2.6vw, 30px); }
 .use-it-intro p { margin: 0; color: var(--muted); }
