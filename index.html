@@ -262,8 +262,11 @@ dictionary.predict("wi", 5)
         <p class="lede">Every number comes from a published benchmark you can rerun: median query times, isolated runs, honest notes on where Kiara loses. The bars use a log scale, because the gaps are too wide for a straight one.</p>
       </div>
       <div class="tabs bench-tabs" role="tablist" aria-label="Benchmark comparisons">
-        <button class="tab" role="tab" id="bench-tab-0" aria-selected="true" aria-controls="bench-panel-0"><small>01</small>Vs Fuse.js</button>
-        <button class="tab" role="tab" id="bench-tab-1" aria-selected="false" aria-controls="bench-panel-1"><small>02</small>Vs Array.filter, SQLite, Lucene &amp; VoltDB</button>
+        <button class="tab" role="tab" id="bench-tab-0" aria-selected="true" aria-controls="bench-panel-0"><small>01</small>Fuse.js</button>
+        <button class="tab" role="tab" id="bench-tab-1" aria-selected="false" aria-controls="bench-panel-1"><small>02</small>Array.filter</button>
+        <button class="tab" role="tab" id="bench-tab-2" aria-selected="false" aria-controls="bench-panel-2"><small>03</small>SQLite</button>
+        <button class="tab" role="tab" id="bench-tab-3" aria-selected="false" aria-controls="bench-panel-3"><small>04</small>Lucene</button>
+        <button class="tab" role="tab" id="bench-tab-4" aria-selected="false" aria-controls="bench-panel-4"><small>05</small>VoltDB</button>
       </div>
       <div class="bench-panel" id="bench-panel-0" role="tabpanel" aria-labelledby="bench-tab-0">
         <p class="chart-note">Median query time on the 100,000-product catalog, lower is better. Kiara won all 16 scenarios both libraries can run at this size.</p>
@@ -280,23 +283,56 @@ dictionary.predict("wi", 5)
       <p class="source" style="margin-top:18px">Source: <a href="https://github.com/kapoor-labs/kiara-ts-examples/blob/main/docs/fuse-comparison.md" target="_blank" rel="noopener">KapoorLabs benchmark on GitHub</a>. One machine, mostly synthetic data, median of three isolated runs. Your results will differ.</p>
       </div>
       <div class="bench-panel" id="bench-panel-1" role="tabpanel" aria-labelledby="bench-tab-1" hidden>
-        <p class="chart-note">A plain <code>Array.filter</code> against kiara-ts 1.2.1 (TypeScript), and SQLite, Lucene and VoltDB against Kiara 2.0.16 (Java). Each bar is the geometric mean of median per-query latencies from that tool's published benchmark &mdash; longer means slower than Kiara, and 1&times; means even.</p>
-        <div class="chart" id="chart-java">
-          <div class="legend">
-            <span><i style="background:var(--gold)"></i>Array.filter</span>
-            <span><i style="background:var(--green)"></i>SQLite &middot; untuned</span>
-            <span><i style="background:var(--muted)"></i>Lucene</span>
-            <span><i style="background:var(--red)"></i>VoltDB &middot; untuned</span>
-          </div>
-          <div id="bench-java-rows"></div>
-          <div class="axis ratio"><span></span><div class="ticks"><span style="left:0">0.1<i>&times;</i></span><span style="left:33.333%">1<i>&times;</i></span><span style="left:66.667%">10<i>&times;</i></span><span style="left:100%">100<i>&times;</i></span></div></div>
+        <p class="chart-note">Median query latency for 86 exact-query scenarios, lower is better. Both engines ran in TypeScript on Node.js; each bar is the geometric mean of a fixture's per-query medians, and the figure on the right is the published aggregate.</p>
+        <div class="chart" id="chart-arrayfilter">
+          <div class="legend"><span><i style="background:var(--navy)"></i>Kiara (kiara-ts 1.2.1)</span><span><i style="background:var(--gold)"></i>Array.filter</span></div>
+          <div id="bench-rows-arrayfilter"></div>
+          <div class="axis"><span></span><div class="ticks"><span style="left:0">0.01<i> ms</i></span><span style="left:20%">0.1</span><span style="left:40%">1</span><span style="left:60%">10</span><span style="left:80%">100</span><span style="left:100%">1,000<i> ms</i></span></div><span></span></div>
         </div>
         <div class="honest">
-          <div class="reveal"><b>Where the databases win</b><span>Untuned SQLite still edged out Kiara on the 100,000-event schedule, and untuned VoltDB stayed within 1.1&ndash;1.5&times; on the large catalogs. Warm SQL on read-heavy data is strong.</span></div>
-          <div class="reveal"><b>Where Kiara wins big</b><span>List and tag workloads: 28.6&times; over VoltDB and 11.6&times; over SQLite on the retail fixture, 16.1&times; over Lucene on the 10,000-product catalog.</span></div>
-          <div class="reveal"><b>Reading the numbers</b><span>Array.filter ran against kiara-ts in TypeScript; the databases against Kiara 2.0.16 on Java 21. Different runtimes and runs &mdash; each ratio comes from its own benchmark, not one shared sweep.</span></div>
+          <div class="reveal"><b>Where the array wins</b><span>Stored-range queries on the 100,000-event schedule: 2 of the 86 scenarios went to Array.filter, one at 9.31 ms against 20.55 ms for kiara-ts.</span></div>
+          <div class="reveal"><b>The cost of winning</b><span>Preparing the 100,000-product store took kiara-ts 4.0 seconds and 477 MB of retained heap. The array baseline needed no preparation at all.</span></div>
         </div>
-        <p class="source" style="margin-top:18px">Sources: <a href="https://github.com/kapoor-labs/kiara-ts-examples/blob/main/docs/kiara-ts-vs-array-filter.md" target="_blank" rel="noopener">kiara-ts vs Array.filter</a>, <a href="https://github.com/kapoorlabs/kiara-demo/blob/master/docs/sqlite-untuned-comparison.md" target="_blank" rel="noopener">SQLite (generic index)</a>, <a href="https://github.com/kapoorlabs/kiara-demo/blob/master/docs/lucene-comparison.md" target="_blank" rel="noopener">Lucene</a> and <a href="https://github.com/kapoorlabs/kiara-demo/blob/master/docs/voltdb-untuned-comparison.md" target="_blank" rel="noopener">VoltDB (generic index)</a> benchmark reports. Geometric means of per-query median latencies over five shared fixtures.</p>
+        <p class="source" style="margin-top:18px">Source: <a href="https://github.com/kapoor-labs/kiara-ts-examples/blob/main/docs/kiara-ts-vs-array-filter.md" target="_blank" rel="noopener">kiara-ts vs Array.filter on GitHub</a>. The baseline is a generic schema-aware predicate, not a hand-tuned callback.</p>
+      </div>
+      <div class="bench-panel" id="bench-panel-2" role="tabpanel" aria-labelledby="bench-tab-2" hidden>
+        <p class="chart-note">Kiara 2.0.16 (Java 21) against SQLite 3.53.4 through Xerial JDBC, lower is better. Each bar is the geometric mean of per-query median latencies for the queries both engines completed.</p>
+        <div class="chart" id="chart-sqlite">
+          <div class="legend"><span><i style="background:var(--navy)"></i>Kiara (Java 2.0.16)</span><span><i style="background:var(--green)"></i>SQLite &middot; untuned</span></div>
+          <div id="bench-rows-sqlite"></div>
+          <div class="axis"><span></span><div class="ticks"><span style="left:0">0.01<i> ms</i></span><span style="left:20%">0.1</span><span style="left:40%">1</span><span style="left:60%">10</span><span style="left:80%">100</span><span style="left:100%">1,000<i> ms</i></span></div><span></span></div>
+        </div>
+        <div class="honest">
+          <div class="reveal"><b>What untuned means</b><span>A generic-index baseline: 26 indexes and prepared SQL, but no workload-specific compound indexes and no ANALYZE. Not SQLite defaults, and not a worst case.</span></div>
+          <div class="reveal"><b>Where SQLite wins</b><span>Warm SQL edged Kiara on the 100,000-event schedule, finishing at 0.9&times; Kiara's latency. Read-heavy point lookups are strong ground for SQLite.</span></div>
+        </div>
+        <p class="source" style="margin-top:18px">Source: <a href="https://github.com/kapoorlabs/kiara-demo/blob/master/docs/sqlite-untuned-comparison.md" target="_blank" rel="noopener">SQLite (generic index) benchmark on GitHub</a>. Five fixtures, five trials each, independent result oracle.</p>
+      </div>
+      <div class="bench-panel" id="bench-panel-3" role="tabpanel" aria-labelledby="bench-tab-3" hidden>
+        <p class="chart-note">Kiara 2.0.16 (Java 21) against Lucene 10.5.2 on exact-match queries, lower is better. Bars are geometric means of per-query median latencies; Lucene's keyword scenarios were measured separately.</p>
+        <div class="chart" id="chart-lucene">
+          <div class="legend"><span><i style="background:var(--navy)"></i>Kiara (Java 2.0.16)</span><span><i style="background:var(--muted)"></i>Lucene</span></div>
+          <div id="bench-rows-lucene"></div>
+          <div class="axis"><span></span><div class="ticks"><span style="left:0">0.01<i> ms</i></span><span style="left:20%">0.1</span><span style="left:40%">1</span><span style="left:60%">10</span><span style="left:80%">100</span><span style="left:100%">1,000<i> ms</i></span></div><span></span></div>
+        </div>
+        <div class="honest">
+          <div class="reveal"><b>Where Lucene wins</b><span>Preparation: indexing the 100,000-product catalog took Lucene 4.8 seconds against Kiara's 183, retaining 20 MB instead of 327.</span></div>
+          <div class="reveal"><b>Closer on its own ground</b><span>Lucene's keyword scenarios ran 2.2&ndash;6.1&times; slower than Kiara's equivalent queries &mdash; narrower than the exact-query gaps, but still behind.</span></div>
+        </div>
+        <p class="source" style="margin-top:18px">Source: <a href="https://github.com/kapoorlabs/kiara-demo/blob/master/docs/lucene-comparison.md" target="_blank" rel="noopener">Lucene benchmark on GitHub</a>. Median p50 per JVM fork, then an unweighted geometric mean per fixture.</p>
+      </div>
+      <div class="bench-panel" id="bench-panel-4" role="tabpanel" aria-labelledby="bench-tab-4" hidden>
+        <p class="chart-note">Kiara 2.0.16 (Java 21) against legacy AGPL VoltDB CE 10.1.1 through JDBC, lower is better. Each bar is the geometric mean of per-query median latencies for the queries both engines completed.</p>
+        <div class="chart" id="chart-voltdb">
+          <div class="legend"><span><i style="background:var(--navy)"></i>Kiara (Java 2.0.16)</span><span><i style="background:var(--red)"></i>VoltDB &middot; untuned</span></div>
+          <div id="bench-rows-voltdb"></div>
+          <div class="axis"><span></span><div class="ticks"><span style="left:0">0.01<i> ms</i></span><span style="left:20%">0.1</span><span style="left:40%">1</span><span style="left:60%">10</span><span style="left:80%">100</span><span style="left:100%">1,000<i> ms</i></span></div><span></span></div>
+        </div>
+        <div class="honest">
+          <div class="reveal"><b>What untuned means</b><span>Generic indexes retained and one fixed SQL statement per query. Not a tuned VoltDB deployment, and not a worst case.</span></div>
+          <div class="reveal"><b>The closest races</b><span>On the large catalogs VoltDB finished within 1.1&ndash;1.5&times; of Kiara &mdash; the slimmest margins in these benchmarks.</span></div>
+        </div>
+        <p class="source" style="margin-top:18px">Source: <a href="https://github.com/kapoorlabs/kiara-demo/blob/master/docs/voltdb-untuned-comparison.md" target="_blank" rel="noopener">VoltDB (generic index) benchmark on GitHub</a>. Five trials per engine, server restart before every trial.</p>
       </div>
     </div>
   </section>

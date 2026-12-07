@@ -245,31 +245,50 @@ import { makeCatalog } from "./catalog.js";
     ["Contains all of two tags", 2.4, 32, "13\u00d7"],
   ];
   const pos = (ms) => ((Math.log10(ms) + 2) / 5) * 100;
-  $("bench-rows").innerHTML = BENCH.map(([q, k, f, x], i) => `
+  const fmtMs = (ms) => (Number.isInteger(ms) ? String(ms) : String(+ms.toPrecision(3)));
+  const renderBenchRows = (el, rows, toolBar) => {
+    el.innerHTML = rows.map(([q, k, t, x], i) => `
     <div class="brow"><span class="q">${esc(q)}</span>
       <div class="bars">
-        <div class="bar k"><i style="width:${pos(k)}%;transition-delay:${i * 0.08}s"></i><em style="left:calc(${pos(k)}% + 8px)">${k} ms</em></div>
-        <div class="bar f"><i style="width:${pos(f)}%;transition-delay:${i * 0.08 + 0.1}s"></i><em style="left:calc(${pos(f)}% + 8px)">${f} ms</em></div>
+        <div class="bar k"><i style="width:${pos(k)}%;transition-delay:${i * 0.08}s"></i><em style="left:calc(${pos(k)}% + 8px)">${fmtMs(k)} ms</em></div>
+        <div class="bar ${toolBar}"><i style="width:${pos(t)}%;transition-delay:${i * 0.08 + 0.1}s"></i><em style="left:calc(${pos(t)}% + 8px)">${fmtMs(t)} ms</em></div>
       </div>
       <span class="speed">${x}</span></div>`).join("");
+  };
+  renderBenchRows($("bench-rows"), BENCH, "f");
 
-  // java-side benchmarks: geometric-mean speedup ratios per dataset, log scale 0.1 - 100
-  const BENCH_JAVA = [
-    ["Retail \u00b7 3,788 rows", [8.6, 11.572, 7.98, 28.595]],
-    ["Catalog \u00b7 10,000 rows", [14, 3.334, 16.07, 1.517]],
-    ["Catalog \u00b7 100,000 rows", [22, 1.758, 9.43, 1.139]],
-    ["Schedule \u00b7 10,000 rows", [11, 2.023, 5.42, 2.452]],
-    ["Schedule \u00b7 100,000 rows", [21, 0.935, 3.46, 1.891]],
+  // per-tool benchmarks: geometric-mean latency per fixture, published ratio on the right
+  const BENCH_TOOLS = [
+    { rows: "bench-rows-arrayfilter", bar: "a", data: [
+      ["Retail \u00b7 3,788 rows", 0.0678, 0.5843, "8.6\u00d7"],
+      ["Catalog \u00b7 10,000 rows", 0.0792, 1.11, "14\u00d7"],
+      ["Catalog \u00b7 100,000 rows", 0.543, 12.19, "22\u00d7"],
+      ["Schedule \u00b7 10,000 rows", 0.105, 1.178, "11\u00d7"],
+      ["Schedule \u00b7 100,000 rows", 1.113, 23.72, "21\u00d7"],
+    ] },
+    { rows: "bench-rows-sqlite", bar: "s", data: [
+      ["Retail \u00b7 3,788 rows", 0.0572, 0.661, "11.6\u00d7"],
+      ["Catalog \u00b7 10,000 rows", 0.362, 1.206, "3.3\u00d7"],
+      ["Catalog \u00b7 100,000 rows", 4.627, 8.133, "1.8\u00d7"],
+      ["Schedule \u00b7 10,000 rows", 0.464, 0.938, "2\u00d7"],
+      ["Schedule \u00b7 100,000 rows", 7.618, 7.12, "0.9\u00d7"],
+    ] },
+    { rows: "bench-rows-lucene", bar: "l", data: [
+      ["Retail \u00b7 3,788 rows", 0.153, 1.221, "8\u00d7"],
+      ["Catalog \u00b7 10,000 rows", 0.418, 6.717, "16.1\u00d7"],
+      ["Catalog \u00b7 100,000 rows", 7.027, 66.3, "9.4\u00d7"],
+      ["Schedule \u00b7 10,000 rows", 0.561, 3.039, "5.4\u00d7"],
+      ["Schedule \u00b7 100,000 rows", 7.788, 26.92, "3.5\u00d7"],
+    ] },
+    { rows: "bench-rows-voltdb", bar: "v", data: [
+      ["Retail \u00b7 3,788 rows", 0.053, 1.516, "28.6\u00d7"],
+      ["Catalog \u00b7 10,000 rows", 0.35, 0.531, "1.5\u00d7"],
+      ["Catalog \u00b7 100,000 rows", 6.651, 7.577, "1.1\u00d7"],
+      ["Schedule \u00b7 10,000 rows", 0.43, 1.053, "2.5\u00d7"],
+      ["Schedule \u00b7 100,000 rows", 7.774, 14.7, "1.9\u00d7"],
+    ] },
   ];
-  const RATIO_TOOLS = ["a", "s", "l", "v"];
-  const posR = (x) => ((Math.log10(x) + 1) / 3) * 100;
-  const fmtR = (x) => { const s = x.toFixed(1); return s.endsWith(".0") ? s.slice(0, -2) : s; };
-  $("bench-java-rows").innerHTML = BENCH_JAVA.map(([ds, ratios], i) => `
-    <div class="brow ratio"><span class="q">${esc(ds)}</span>
-      <div class="bars">${ratios.map((r, j) => `
-        <div class="bar ${RATIO_TOOLS[j]}"><i style="width:${posR(r)}%;transition-delay:${i * 0.08 + j * 0.06}s"></i><em style="left:calc(${posR(r)}% + 8px)">${fmtR(r)}\u00d7</em></div>`).join("")}
-      </div>
-    </div>`).join("");
+  BENCH_TOOLS.forEach(({ rows, bar, data }) => renderBenchRows($(rows), data, bar));
 
   // faq
   const FAQ = [

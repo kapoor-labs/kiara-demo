@@ -248,17 +248,11 @@ mark { background: var(--gold-soft); color: var(--navy); border-bottom: 2px soli
 .ticks i { font-style: normal; }
 @media (max-width: 760px) { .ticks i { display: none; } }
 
-.bench-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.bench-tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .bench-panel { display: grid; gap: 22px; margin-top: 4px; }
 .bench-panel .honest { margin-top: 0; }
 .chart-note { margin: 0; font-family: var(--font-ui); font-size: 15px; color: var(--muted); }
-.chart-note code { font-family: var(--font-mono); font-size: 13.5px; }
-.brow.ratio { grid-template-columns: 240px minmax(0, 1fr); }
-.axis.ratio { grid-template-columns: 240px minmax(0, 1fr); }
-@media (max-width: 760px) {
-  .brow.ratio { grid-template-columns: minmax(0, 1fr); }
-  .axis.ratio { grid-template-columns: minmax(0, 1fr); }
-}
+@media (max-width: 640px) { .bench-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .bar.a i { background: var(--gold); }
 .bar.s i { background: var(--green); }
 .bar.l i { background: var(--muted); }
