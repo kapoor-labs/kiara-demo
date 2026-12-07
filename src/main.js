@@ -706,6 +706,19 @@ import { makeCatalog } from "./catalog.js";
     });
   }
 
+  // copy buttons for the install commands under the demo
+  document.querySelectorAll("#install .install-copy").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copy);
+        btn.textContent = "Copied";
+      } catch {
+        btn.textContent = "Select and copy";
+      }
+      setTimeout(() => { btn.textContent = "Copy"; }, 1800);
+    });
+  });
+
   // build the store after first paint
   function boot() {
     store = new Store(schema, { normalizationProfile: NormalizationProfile.NATIVE });
