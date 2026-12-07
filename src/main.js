@@ -36,7 +36,7 @@ import { makeCatalog } from "./catalog.js";
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
   }, { threshold: 0.18 });
-  document.querySelectorAll(".reveal, [data-watch]:not(.wipe), #chart, .split").forEach((el) => io.observe(el));
+  document.querySelectorAll(".reveal, [data-watch]:not(.wipe), .chart, .split").forEach((el) => io.observe(el));
   // IO never fires on a fully clipped element, so watch the parent
   const wipeIo = new IntersectionObserver((entries) => {
     for (const e of entries) {
@@ -220,16 +220,20 @@ import { makeCatalog } from "./catalog.js";
   new IntersectionObserver(([e]) => $("sticky").classList.toggle("on", !e.isIntersecting && e.boundingClientRect.top < 0))
     .observe(document.querySelector(".hero"));
 
-  // tabs
-  const tabs = [...document.querySelectorAll(".tab")];
-  tabs.forEach((tab, i) => tab.addEventListener("click", () => {
-    tabs.forEach((t, j) => {
-      t.setAttribute("aria-selected", String(i === j));
-      const panel = $("panel-" + j);
-      panel.hidden = i !== j;
-      panel.classList.toggle("show", i === j);
-    });
-  }));
+  // tabs (per-tablist; panels resolved via aria-controls)
+  document.querySelectorAll(".tabs").forEach((tablist) => {
+    const tabs = [...tablist.querySelectorAll(".tab")];
+    tabs.forEach((tab) => tab.addEventListener("click", () => {
+      tabs.forEach((t) => {
+        const selected = t === tab;
+        t.setAttribute("aria-selected", String(selected));
+        const panel = document.getElementById(t.getAttribute("aria-controls"));
+        if (!panel) return;
+        panel.hidden = !selected;
+        panel.classList.toggle("show", selected);
+      });
+    }));
+  });
 
   // bench chart, log scale 0.01 - 1000 ms
   const BENCH = [
@@ -248,6 +252,24 @@ import { makeCatalog } from "./catalog.js";
         <div class="bar f"><i style="width:${pos(f)}%;transition-delay:${i * 0.08 + 0.1}s"></i><em style="left:calc(${pos(f)}% + 8px)">${f} ms</em></div>
       </div>
       <span class="speed">${x}</span></div>`).join("");
+
+  // java-side benchmarks: geometric-mean speedup ratios per dataset, log scale 0.1 - 100
+  const BENCH_JAVA = [
+    ["Retail \u00b7 3,788 rows", [8.6, 11.572, 7.98, 28.595]],
+    ["Catalog \u00b7 10,000 rows", [14, 3.334, 16.07, 1.517]],
+    ["Catalog \u00b7 100,000 rows", [22, 1.758, 9.43, 1.139]],
+    ["Schedule \u00b7 10,000 rows", [11, 2.023, 5.42, 2.452]],
+    ["Schedule \u00b7 100,000 rows", [21, 0.935, 3.46, 1.891]],
+  ];
+  const RATIO_TOOLS = ["a", "s", "l", "v"];
+  const posR = (x) => ((Math.log10(x) + 1) / 3) * 100;
+  const fmtR = (x) => { const s = x.toFixed(1); return s.endsWith(".0") ? s.slice(0, -2) : s; };
+  $("bench-java-rows").innerHTML = BENCH_JAVA.map(([ds, ratios], i) => `
+    <div class="brow ratio"><span class="q">${esc(ds)}</span>
+      <div class="bars">${ratios.map((r, j) => `
+        <div class="bar ${RATIO_TOOLS[j]}"><i style="width:${posR(r)}%;transition-delay:${i * 0.08 + j * 0.06}s"></i><em style="left:calc(${posR(r)}% + 8px)">${fmtR(r)}\u00d7</em></div>`).join("")}
+      </div>
+    </div>`).join("");
 
   // faq
   const FAQ = [

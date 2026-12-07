@@ -258,10 +258,16 @@ dictionary.predict("wi", 5)
       <div class="rule reveal"></div>
       <div class="sec-head reveal">
         <span class="kicker"><span class="label">Analysis</span>Benchmarks</span>
-        <h2>Measured against Fuse.js on 100,000 records.</h2>
-        <p class="lede">Median query time, lower is better. Kiara won all 16 scenarios both libraries can run at this size. The bars use a log scale, because the gap is too wide for a straight one.</p>
+        <h2>Measured against the tools you'd use instead.</h2>
+        <p class="lede">Every number comes from a published benchmark you can rerun: median query times, isolated runs, honest notes on where Kiara loses. The bars use a log scale, because the gaps are too wide for a straight one.</p>
       </div>
-      <div class="chart" id="chart">
+      <div class="tabs bench-tabs" role="tablist" aria-label="Benchmark comparisons">
+        <button class="tab" role="tab" id="bench-tab-0" aria-selected="true" aria-controls="bench-panel-0"><small>01</small>Vs Fuse.js</button>
+        <button class="tab" role="tab" id="bench-tab-1" aria-selected="false" aria-controls="bench-panel-1"><small>02</small>Vs Array.filter, SQLite, Lucene &amp; VoltDB</button>
+      </div>
+      <div class="bench-panel" id="bench-panel-0" role="tabpanel" aria-labelledby="bench-tab-0">
+        <p class="chart-note">Median query time on the 100,000-product catalog, lower is better. Kiara won all 16 scenarios both libraries can run at this size.</p>
+        <div class="chart" id="chart">
         <div class="legend"><span><i style="background:var(--navy)"></i>Kiara (kiara-ts 1.2.1)</span><span><i style="background:var(--gold)"></i>Fuse.js</span></div>
         <div id="bench-rows"></div>
         <div class="axis"><span></span><div class="ticks"><span style="left:0">0.01<i> ms</i></span><span style="left:20%">0.1</span><span style="left:40%">1</span><span style="left:60%">10</span><span style="left:80%">100</span><span style="left:100%">1,000<i> ms</i></span></div><span></span></div>
@@ -272,6 +278,26 @@ dictionary.predict("wi", 5)
         <div class="reveal"><b>Choosing between them</b><span>Fuse.js suits fast-changing data and looser fuzzy matching. Kiara suits read-heavy data with many filter combinations.</span></div>
       </div>
       <p class="source" style="margin-top:18px">Source: <a href="https://github.com/kapoor-labs/kiara-ts-examples/blob/main/docs/fuse-comparison.md" target="_blank" rel="noopener">KapoorLabs benchmark on GitHub</a>. One machine, mostly synthetic data, median of three isolated runs. Your results will differ.</p>
+      </div>
+      <div class="bench-panel" id="bench-panel-1" role="tabpanel" aria-labelledby="bench-tab-1" hidden>
+        <p class="chart-note">A plain <code>Array.filter</code> against kiara-ts 1.2.1 (TypeScript), and SQLite, Lucene and VoltDB against Kiara 2.0.16 (Java). Each bar is the geometric mean of median per-query latencies from that tool's published benchmark &mdash; longer means slower than Kiara, and 1&times; means even.</p>
+        <div class="chart" id="chart-java">
+          <div class="legend">
+            <span><i style="background:var(--gold)"></i>Array.filter</span>
+            <span><i style="background:var(--green)"></i>SQLite &middot; untuned</span>
+            <span><i style="background:var(--muted)"></i>Lucene</span>
+            <span><i style="background:var(--red)"></i>VoltDB &middot; untuned</span>
+          </div>
+          <div id="bench-java-rows"></div>
+          <div class="axis ratio"><span></span><div class="ticks"><span style="left:0">0.1<i>&times;</i></span><span style="left:33.333%">1<i>&times;</i></span><span style="left:66.667%">10<i>&times;</i></span><span style="left:100%">100<i>&times;</i></span></div></div>
+        </div>
+        <div class="honest">
+          <div class="reveal"><b>Where the databases win</b><span>Untuned SQLite still edged out Kiara on the 100,000-event schedule, and untuned VoltDB stayed within 1.1&ndash;1.5&times; on the large catalogs. Warm SQL on read-heavy data is strong.</span></div>
+          <div class="reveal"><b>Where Kiara wins big</b><span>List and tag workloads: 28.6&times; over VoltDB and 11.6&times; over SQLite on the retail fixture, 16.1&times; over Lucene on the 10,000-product catalog.</span></div>
+          <div class="reveal"><b>Reading the numbers</b><span>Array.filter ran against kiara-ts in TypeScript; the databases against Kiara 2.0.16 on Java 21. Different runtimes and runs &mdash; each ratio comes from its own benchmark, not one shared sweep.</span></div>
+        </div>
+        <p class="source" style="margin-top:18px">Sources: <a href="https://github.com/kapoor-labs/kiara-ts-examples/blob/main/docs/kiara-ts-vs-array-filter.md" target="_blank" rel="noopener">kiara-ts vs Array.filter</a>, <a href="https://github.com/kapoorlabs/kiara-demo/blob/master/docs/sqlite-untuned-comparison.md" target="_blank" rel="noopener">SQLite (generic index)</a>, <a href="https://github.com/kapoorlabs/kiara-demo/blob/master/docs/lucene-comparison.md" target="_blank" rel="noopener">Lucene</a> and <a href="https://github.com/kapoorlabs/kiara-demo/blob/master/docs/voltdb-untuned-comparison.md" target="_blank" rel="noopener">VoltDB (generic index)</a> benchmark reports. Geometric means of per-query median latencies over five shared fixtures.</p>
+      </div>
     </div>
   </section>
 
