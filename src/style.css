@@ -207,7 +207,7 @@ section.sec { padding-block: clamp(64px, 9vw, 120px); }
 mark { background: var(--gold-soft); color: var(--navy); border-bottom: 2px solid var(--gold); padding: 0 2px; }
 .empty { grid-column: 1 / -1; padding: 44px 16px; text-align: center; color: var(--muted); border: 1px dashed var(--rule); border-radius: 8px; }
 .note { font-family: var(--font-ui); font-size: 14px; color: var(--muted); }
-.visualizer { border-top: 1px solid var(--rule); padding-top: 22px; scroll-margin-top: 100px; }
+.visualizer { min-width: 0; border-top: 1px solid var(--rule); padding-top: 22px; scroll-margin-top: 100px; }
 .visualizer-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
 .visualizer-head h3 { margin: 0 0 8px; }
 .visualizer-head p, .visualizer-status, .visualizer-detail { font-family: var(--font-ui); font-size: 14px; color: var(--muted); }
