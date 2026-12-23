@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Store, defineSchema, textField } from "@kapoorlabs/kiara-ts";
+import { Store as BrowserStore, defineSchema as browserSchema, textField as browserText } from "./vendor/kiara.js";
 import { displayedTrie, layoutTrie } from "./visualizer.js";
 
 test("keeps actual prepared trie paths for only the displayed rows", () => {
@@ -41,4 +42,15 @@ test("lays out trie nodes top-down in labeled horizontal schema levels", () => {
   assert.ok(root.y < firstCategory.y && firstCategory.y < firstSku.y);
   assert.ok(firstCategory.x < secondCategory.x);
   assert.equal(root.x, (firstCategory.x + secondCategory.x) / 2);
+});
+
+test("the locally served Kiara bundle exposes prepared trie paths", () => {
+  const rows = [{ category: "keyboard", sku: "one" }];
+  const store = new BrowserStore(browserSchema([browserText("category"), browserText("sku")]));
+  store.loadRows(rows);
+  store.prepare();
+  const tree = displayedTrie(store.getPreparedData(), rows);
+  assert.equal(tree.count, 1);
+  assert.equal(tree.children[0].node.key, "keyboard");
+  assert.equal(tree.children[0].children[0].node.key, "one");
 });

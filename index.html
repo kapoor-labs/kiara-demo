@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://kapoor-labs.github.io/kiara-demo/og.png">
 <link rel="stylesheet" href="./src/style.css">
-<script type="importmap">{ "imports": { "@kapoorlabs/kiara-ts": "https://cdn.jsdelivr.net/npm/@kapoorlabs/kiara-ts@1.2.1/+esm" } }</script>
+<script type="importmap">{ "imports": { "@kapoorlabs/kiara-ts": "./src/vendor/kiara.js" } }</script>
 <script type="module" src="./src/main.js"></script>
 </head>
 <body>
@@ -230,8 +230,9 @@ dictionary.predict("wi", 5)
               <h3 id="visualizer-title">Visualize the data</h3>
               <p>Explore the actual Kiara trie paths for the product cards above. Change the search or filters to update the canvas.</p>
             </div>
-            <button class="btn line" id="visualizer-toggle" type="button" aria-expanded="false" aria-controls="visualizer-panel">Open visualizer</button>
+            <button class="btn line" id="visualizer-toggle" type="button" aria-expanded="false" aria-controls="visualizer-panel" disabled>Preparing data…</button>
           </div>
+          <p class="visualizer-error" id="visualizer-error" role="alert" hidden></p>
           <div id="visualizer-panel" hidden>
             <p class="visualizer-status" id="visualizer-status" role="status"></p>
             <p class="note">Each horizontal level is a schema field; shared paths represent shared values. Drag or scroll to pan, use the buttons to zoom, and select a node for details.</p>

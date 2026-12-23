@@ -39,7 +39,7 @@ Output goes to `dist`. Paths are relative so it works under /kiara-demo/ or on a
 
 ## Deploy
 
-GitHub Pages, no build needed: `index.html` has an import map that loads kiara-ts from jsdelivr. Settings > Pages > main / root.
+GitHub Pages serves the repository root without a build: `index.html` loads the checked-in Kiara browser bundle locally. When updating the Kiara dependency, run `npm ci` and `npm run vendor:kiara`, then commit the regenerated bundle. Settings > Pages > main / root.
 
 `og.png` is the preview image for links shared on Reddit, LinkedIn, Discord etc.
 

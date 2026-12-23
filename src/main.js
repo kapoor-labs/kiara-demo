@@ -756,6 +756,8 @@ import { createVisualizer } from "./visualizer.js";
       zoomIn: $("visualizer-zoom-in"), zoomOut: $("visualizer-zoom-out"),
       zoomReset: $("visualizer-zoom-reset"), zoomLabel: $("visualizer-zoom"),
     }, () => displayedRows);
+    $("visualizer-toggle").disabled = false;
+    $("visualizer-toggle").textContent = "Open visualizer";
   }
 
   // copy buttons for the install commands under the demo
@@ -793,5 +795,15 @@ import { createVisualizer } from "./visualizer.js";
     document.querySelector('a[href="#visualize"]').addEventListener("click", openFromHash);
     openFromHash();
   }
-  requestAnimationFrame(() => setTimeout(boot, 60));
+  requestAnimationFrame(() => setTimeout(() => {
+    try {
+      boot();
+    } catch (error) {
+      $("count").textContent = "Could not load the demo data.";
+      $("visualizer-toggle").textContent = "Visualizer unavailable";
+      $("visualizer-error").hidden = false;
+      $("visualizer-error").textContent = "The demo could not prepare its data. Please reload the page.";
+      console.error("Could not prepare the demo:", error);
+    }
+  }, 60));
 })();
