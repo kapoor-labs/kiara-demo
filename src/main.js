@@ -3,6 +3,7 @@ import {
   createCondition, Operator, KeywordSearch, DictionaryTrie,
 } from "@kapoorlabs/kiara-ts";
 import { makeCatalog } from "./catalog.js";
+import { createVisualizer } from "./visualizer.js";
 
 (() => {
   const $ = (id) => document.getElementById(id);
@@ -437,6 +438,7 @@ import { makeCatalog } from "./catalog.js";
   ]);
   const state = { category: null, brands: new Set(), colors: new Set(), tags: new Set(), tagMode: "any" };
   let store, keywordSearch, dictionary;
+  let visualizer, displayedRows = [];
 
   const OPTIONS = {
     category: ["laptop", "headphones", "monitor", "keyboard", "camera", "speaker"],
@@ -633,6 +635,8 @@ import { makeCatalog } from "./catalog.js";
     $("rows").innerHTML = shown.length
       ? shown.slice(0, DISPLAYED).map((r, i) => card(r, matched, i)).join("")
       : `<div class="empty">Nothing matches this combination. Remove a filter or try another word.</div>`;
+    displayedRows = shown.slice(0, DISPLAYED);
+    if (visualizer?.isOpen()) visualizer.render(displayedRows);
     $("shown-note").hidden = shown.length <= DISPLAYED;
     $("shown-note").textContent = `Showing the first ${DISPLAYED} of these.`;
 
@@ -745,6 +749,13 @@ import { makeCatalog } from "./catalog.js";
       }
       setTimeout(() => { btn.textContent = "Copy"; }, 1800);
     });
+    visualizer = createVisualizer(store, {
+      toggle: $("visualizer-toggle"), panel: $("visualizer-panel"),
+      canvas: $("visualizer-canvas"), scroll: $("visualizer-scroll"), status: $("visualizer-status"),
+      select: $("visualizer-node"), detail: $("visualizer-detail"),
+      zoomIn: $("visualizer-zoom-in"), zoomOut: $("visualizer-zoom-out"),
+      zoomReset: $("visualizer-zoom-reset"), zoomLabel: $("visualizer-zoom"),
+    }, () => displayedRows);
   }
 
   // copy buttons for the install commands under the demo
@@ -775,6 +786,12 @@ import { makeCatalog } from "./catalog.js";
     }
     wire();
     applyPreset("keywords");
+    const openFromHash = () => {
+      if (location.hash === "#visualize") visualizer.open(displayedRows);
+    };
+    addEventListener("hashchange", openFromHash);
+    document.querySelector('a[href="#visualize"]').addEventListener("click", openFromHash);
+    openFromHash();
   }
   requestAnimationFrame(() => setTimeout(boot, 60));
 })();

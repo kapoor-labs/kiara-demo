@@ -32,6 +32,7 @@
     <nav aria-label="Sections">
       <a href="#focus">The question</a>
       <a href="#try">Try it</a>
+      <a href="#visualize">Visualize the data</a>
       <a href="#install">Install</a>
       <a href="#benchmarks">Benchmarks</a>
       <a href="#fit">Fit check</a>
@@ -223,6 +224,31 @@ dictionary.predict("wi", 5)
         <div class="fixes" id="fixes" hidden></div>
         <div class="grid" id="rows"></div>
         <p class="note" id="shown-note" hidden></p>
+        <section class="visualizer" id="visualize" aria-labelledby="visualizer-title">
+          <div class="visualizer-head">
+            <div>
+              <h3 id="visualizer-title">Visualize the data</h3>
+              <p>Explore the actual Kiara trie paths for the product cards above. Change the search or filters to update the canvas.</p>
+            </div>
+            <button class="btn line" id="visualizer-toggle" type="button" aria-expanded="false" aria-controls="visualizer-panel">Open visualizer</button>
+          </div>
+          <div id="visualizer-panel" hidden>
+            <p class="visualizer-status" id="visualizer-status" role="status"></p>
+            <p class="note">Each column is a schema field; shared paths represent shared values. Drag or scroll to pan, use the buttons to zoom, and select a node for details.</p>
+            <div class="visualizer-controls" role="group" aria-label="Canvas zoom">
+              <button type="button" id="visualizer-zoom-out" aria-label="Zoom out">−</button>
+              <span id="visualizer-zoom" aria-live="polite">100%</span>
+              <button type="button" id="visualizer-zoom-in" aria-label="Zoom in">+</button>
+              <button type="button" id="visualizer-zoom-reset">Reset zoom</button>
+            </div>
+            <div class="visualizer-scroll" id="visualizer-scroll">
+              <canvas id="visualizer-canvas" aria-label="Trie paths for the displayed products"></canvas>
+            </div>
+            <label for="visualizer-node">Inspect a node</label>
+            <select id="visualizer-node"></select>
+            <p class="visualizer-detail" id="visualizer-detail" aria-live="polite"></p>
+          </div>
+        </section>
         <div class="code">
           <div class="code-head"><span>The query you just ran</span><button class="copy" id="copy" type="button">Copy</button></div>
           <pre id="code"></pre>

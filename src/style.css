@@ -207,6 +207,20 @@ section.sec { padding-block: clamp(64px, 9vw, 120px); }
 mark { background: var(--gold-soft); color: var(--navy); border-bottom: 2px solid var(--gold); padding: 0 2px; }
 .empty { grid-column: 1 / -1; padding: 44px 16px; text-align: center; color: var(--muted); border: 1px dashed var(--rule); border-radius: 8px; }
 .note { font-family: var(--font-ui); font-size: 14px; color: var(--muted); }
+.visualizer { border-top: 1px solid var(--rule); padding-top: 22px; }
+.visualizer-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+.visualizer-head h3 { margin: 0 0 8px; }
+.visualizer-head p, .visualizer-status, .visualizer-detail { font-family: var(--font-ui); font-size: 14px; color: var(--muted); }
+.visualizer-head p { margin: 0; max-width: 62ch; }
+.visualizer-head .btn { cursor: pointer; min-height: 44px; font-size: 14px; }
+#visualizer-panel { margin-top: 20px; }
+.visualizer-scroll { overflow: auto; max-height: 520px; border: 1px solid var(--rule); border-radius: 8px; background: #f8f6f0; margin: 12px 0; }
+.visualizer-scroll canvas { display: block; cursor: grab; touch-action: none; }
+.visualizer-scroll canvas:active { cursor: grabbing; }
+.visualizer-controls { display: flex; align-items: center; gap: 8px; font-family: var(--font-ui); font-size: 14px; }
+.visualizer-controls button { border: 1px solid var(--rule); border-radius: 5px; background: var(--card); padding: 5px 10px; cursor: pointer; }
+.visualizer-controls button:disabled { opacity: .5; cursor: default; }
+#visualizer-node { max-width: 100%; margin-left: 8px; }
 .code { border-radius: 8px; overflow: hidden; background: var(--navy); }
 .code-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; border-bottom: 1px solid rgb(245 241 232 / 0.12); font-family: var(--font-ui); font-size: 13px; color: rgb(245 241 232 / 0.7); gap: 10px; }
 .copy { font-family: var(--font-ui); font-size: 13px; font-weight: 600; padding: 5px 12px; border-radius: 6px; border: 1px solid rgb(245 241 232 / 0.3); background: transparent; color: var(--paper); }
