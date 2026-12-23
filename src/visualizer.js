@@ -21,9 +21,28 @@ export function displayedTrie(data, rows) {
   return visit(nodes.get(0));
 }
 
+export function layoutTrie(tree, fields) {
+  const points = [];
+  let leaf = 0;
+  const place = (item, depth, parent) => {
+    const point = { item, x: 0, y: depth * 112 + 65, parent };
+    points.push(point);
+    const children = item.children.map((child) => place(child, depth + 1, point));
+    point.x = children.length ? (children[0].x + children[children.length - 1].x) / 2 : 200 + leaf++ * 190;
+    return point;
+  };
+  place(tree, 0, null);
+  return {
+    points,
+    levels: ["Root", ...fields.map((field) => field.name)].map((label, depth) => ({ label, y: depth * 112 })),
+    width: Math.max(500, 300 + (leaf - 1) * 190),
+    height: (fields.length + 1) * 112,
+  };
+}
+
 export function createVisualizer(store, elements, getRows) {
   const { toggle, panel, canvas, scroll, status, select, detail, zoomIn, zoomOut, zoomReset, zoomLabel } = elements;
-  let points = [];
+  let points = [], levels = [];
   let selected = null;
   let zoom = 1, width = 0, height = 0, drag = null, dragged = false;
   const colors = ["#708195", "#a47839", "#4d7667", "#ad654e", "#647da0", "#9d7192", "#718652", "#b38452", "#667a95", "#a76162"];
@@ -53,10 +72,16 @@ export function createVisualizer(store, elements, getRows) {
     ctx.clearRect(0, 0, width, height);
     ctx.font = "12px sans-serif";
     ctx.textBaseline = "middle";
-    ctx.fillStyle = "#526276";
-    ctx.font = "bold 12px sans-serif";
-    ctx.fillText("ROOT", 45, 20);
-    store.schema.fields.forEach((field, index) => ctx.fillText(field.name.toUpperCase(), 45 + (index + 1) * 190, 20));
+    for (const level of levels) {
+      ctx.beginPath();
+      ctx.moveTo(0, level.y + 0.5);
+      ctx.lineTo(width, level.y + 0.5);
+      ctx.strokeStyle = "#b6c0c5";
+      ctx.stroke();
+      ctx.fillStyle = "#526276";
+      ctx.font = "bold 12px sans-serif";
+      ctx.fillText(level.label, 14, level.y + 17);
+    }
     ctx.font = "12px sans-serif";
     for (const point of points) {
       if (!point.parent) continue;
@@ -80,7 +105,9 @@ export function createVisualizer(store, elements, getRows) {
       }
       const label = node.id === 0 ? "root" : String(node.key);
       ctx.fillStyle = "#11263d";
-      ctx.fillText(label.length > 21 ? `${label.slice(0, 20)}…` : label, point.x + 10, point.y - 10);
+      ctx.textAlign = "center";
+      ctx.fillText(label.length > 23 ? `${label.slice(0, 22)}…` : label, point.x, point.y + 20);
+      ctx.textAlign = "start";
     }
   }
 
@@ -108,18 +135,7 @@ export function createVisualizer(store, elements, getRows) {
 
   function render(rows) {
     const tree = displayedTrie(store.getPreparedData(), rows);
-    points = [];
-    let leaf = 0;
-    const layout = (item, depth, parent) => {
-      const point = { item, x: 45 + depth * 190, y: 0, parent };
-      points.push(point);
-      const children = item.children.map((child) => layout(child, depth + 1, point));
-      point.y = children.length ? (children[0].y + children[children.length - 1].y) / 2 : 70 + leaf++ * 52;
-      return point;
-    };
-    layout(tree, 0, null);
-    width = Math.max(400, 220 + store.schema.fields.length * 190);
-    height = Math.max(150, 110 + leaf * 52);
+    ({ points, levels, width, height } = layoutTrie(tree, store.schema.fields));
     select.replaceChildren(...points.map(({ item }) => {
       const option = document.createElement("option");
       option.value = String(item.node.id);

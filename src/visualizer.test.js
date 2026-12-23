@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Store, defineSchema, textField } from "@kapoorlabs/kiara-ts";
-import { displayedTrie } from "./visualizer.js";
+import { displayedTrie, layoutTrie } from "./visualizer.js";
 
 test("keeps actual prepared trie paths for only the displayed rows", () => {
   const rows = [
@@ -25,4 +25,20 @@ test("keeps actual prepared trie paths for only the displayed rows", () => {
   const empty = displayedTrie(store.getPreparedData(), []);
   assert.equal(empty.count, 0);
   assert.deepEqual(empty.children, []);
+});
+
+test("lays out trie nodes top-down in labeled horizontal schema levels", () => {
+  const rows = [{ category: "keyboard", sku: "one" }, { category: "monitor", sku: "two" }];
+  const store = new Store(defineSchema([textField("category"), textField("sku")]));
+  store.loadRows(rows);
+  store.prepare();
+  const layout = layoutTrie(displayedTrie(store.getPreparedData(), rows), store.schema.fields);
+  assert.deepEqual(layout.levels.map((level) => level.label), ["Root", "category", "sku"]);
+  assert.deepEqual(layout.levels.map((level) => level.y), [0, 112, 224]);
+  const [root, firstCategory, firstSku, secondCategory, secondSku] = layout.points;
+  assert.equal(firstCategory.y, secondCategory.y);
+  assert.equal(firstSku.y, secondSku.y);
+  assert.ok(root.y < firstCategory.y && firstCategory.y < firstSku.y);
+  assert.ok(firstCategory.x < secondCategory.x);
+  assert.equal(root.x, (firstCategory.x + secondCategory.x) / 2);
 });
